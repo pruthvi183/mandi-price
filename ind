@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandi Price Finder</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#f3f7ee;color:#1d2b16}
+  header{background:#2f6b2f;color:#fff;padding:20px 16px;text-align:center}
+  header h1{margin:0;font-size:1.6rem}
+  main{max-width:520px;margin:auto;padding:16px}
+  label{display:block;margin:12px 0 4px;font-weight:600}
+  select,input{width:100%;box-sizing:border-box;padding:10px;font-size:1rem;border:1px solid #9bb08f;border-radius:8px;background:#fff;color:#1d2b16}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-top:12px;border:2px solid transparent}
+  .best{border-color:#2f6b2f}
+  .card b{font-size:1.1rem}
+  .note{font-size:.85rem;color:#566b4c;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mandi Price Finder</h1>
+  <p>Find where your crop earns more</p>
+</header>
+<main>
+  <label for="crop">Crop</label>
+  <select id="crop"><option>Tomato</option><option>Onion</option><option>Potato</option><option>Wheat</option></select>
+  <label for="qty">Quantity (quintals)</label>
+  <input id="qty" type="number" min="0" value="10">
+  <label for="rate">Transport cost (₹ per km)</label>
+  <input id="rate" type="number" min="0" value="20">
+  <div id="out" aria-live="polite"></div>
+  <p class="note">Demo project. Market names, distances and prices are made-up sample data, not live rates.</p>
+</main>
+<script>
+  // Sample data: price is in rupees per quintal. Change these values as you like.
+  const markets = [
+    {name:"Market A", km:8,  price:{Tomato:1800, Onion:2000, Potato:1200, Wheat:2500}},
+    {name:"Market B", km:25, price:{Tomato:2100, Onion:1900, Potato:1350, Wheat:2550}},
+    {name:"Market C", km:60, price:{Tomato:2200, Onion:2300, Potato:1300, Wheat:2600}}
+  ];
+  const $ = id => document.getElementById(id);
+  const rupees = n => (n < 0 ? "-₹" : "₹") + Math.abs(Math.round(n)).toLocaleString("en-IN");
+
+  function show(){
+    const crop = $("crop").value;
+    const qty = Number($("qty").value);
+    const rate = Number($("rate").value);
+    if(!(qty > 0) || rate < 0){
+      $("out").innerHTML = '<p class="card">Enter a quantity above 0 and a transport cost of 0 or more.</p>';
+      return;
+    }
+    const list = markets
+      .map(m => ({...m, net: m.price[crop] * qty - m.km * rate}))
+      .sort((a,b) => b.net - a.net);
+    $("out").innerHTML = list.map((m,i) => `
+      <div class="card ${i===0 ? "best" : ""}">
+        <b>${m.name}${i===0 ? " ⭐ Best choice" : ""}</b><br>
+        Price: ${rupees(m.price[crop])} per quintal<br>
+        Distance: ${m.km} km<br>
+        <b>Money in hand: ${rupees(m.net)}</b>
+      </div>`).join("");
+  }
+  ["crop","qty","rate"].forEach(id => $(id).addEventListener("input", show));
+  show();
+</script>
+</body>
+</html>
